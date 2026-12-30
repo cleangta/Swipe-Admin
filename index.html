@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Swipe Admin • By DPMods</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        #nl-badge, .nl-badge, [aria-label*="Netlify"], [aria-controls="nl-card"], #netlify-badge, iframe[src*="netlify"] {
+            display: none !important; visibility: hidden !important; opacity: 0 !important;
+            pointer-events: none !important; position: absolute !important; top: -9999px !important; width: 0 !important; height: 0 !important;
+        }
+
+        :root {
+            --lime: #B4F72E;
+            --lime-dark: #8FD414;
+            --lime-soft: rgba(180, 247, 46, 0.13);
+            --lime-border: rgba(180, 247, 46, 0.36);
+            --lime-glow: 0 8px 24px rgba(180, 247, 46, 0.28);
+
+            --indigo: #7C3AED;
+            --indigo-soft: rgba(124, 58, 237, 0.16);
+            --indigo-border: rgba(124, 58, 237, 0.42);
+
+            --bg-void: #09090B;
+            --bg-bento: #111115;
+            --bg-elev: #18181E;
+            --bg-input: #0D0D11;
+
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+
+            --text-main: #FAFAFA;
+            --text-dim: #A1A1AA;
+            --text-muted: #71717A;
+
+            --success: #22C55E;
+            --success-dim: rgba(34, 197, 94, 0.14);
+            --warning: #F59E0B;
+            --warning-dim: rgba(245, 158, 11, 0.14);
+            --danger: #F43F5E;
+            --danger-dim: rgba(244, 63, 94, 0.15);
+
+            --nav-h: 72px;
+            color-scheme: dark;
+            font-family: 'Space Grotesk', -apple-system, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        input, textarea, select, button { font-family: inherit; }
+        ::-webkit-scrollbar { display: none; }
+
+        body {
+            background: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(180, 247, 46, 0.08), transparent 36%),
+                radial-gradient(circle at 90% 100%, rgba(124, 58, 237, 0.12), transparent 40%);
+            color: var(--text-main);
+            min-height: 100dvh;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace !important; }
+
+        /* --- TOAST --- */
+        #toast {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-16px) scale(0.92);
+            background: #18181E; border: 1px solid var(--lime-border); color: #fff;
+            border-radius: 999px; padding: 10px 18px;
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.78rem; font-weight: 700; z-index: 99999;
+            opacity: 0; visibility: hidden; pointer-events: none; max-width: 92vw;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+            transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0) scale(1); }
+        #toast.error { border-color: rgba(244, 63, 94, 0.55); }
+        #toast.error i { color: var(--danger); }
+        #toast.success i { color: var(--lime); }
+
+        /* --- BENTO CARD --- */
+        .bento {
+            width: 100%; background: var(--bg-bento);
+            border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            position: fixed; inset: 0; z-index: 600;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 22px; overflow-y: auto; background: var(--bg-void);
+            background-image: radial-gradient(circle at 50% 8%, rgba(180, 247, 46, 0.12), transparent 50%);
+            transition: opacity 0.28s ease;
+        }
+        .login-wrap { width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .brand-mark {
+            width: 66px; height: 66px; border-radius: 20px; background: var(--lime); color: #09090B;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.8rem; margin-bottom: 14px; box-shadow: var(--lime-glow);
+        }
+        .login-title { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.6px; }
+        .login-title span { color: var(--lime); }
+        .login-sub { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); letter-spacing: 1.6px; text-transform: uppercase; margin: 4px 0 22px; }
+
+        .field { margin-bottom: 13px; text-align: left; width: 100%; min-width: 0; }
+        .field label {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.64rem; font-weight: 700; color: var(--text-dim);
+            letter-spacing: 0.7px; text-transform: uppercase; margin-bottom: 6px; padding-left: 2px;
+        }
+        .field input, .field textarea, .field select {
+            width: 100%; min-width: 0; background: var(--bg-input);
+            border: 1px solid var(--border); border-radius: 13px;
+            padding: 12px 14px; color: #fff; font-size: 0.88rem; font-weight: 500;
+            outline: none; transition: border-color 0.18s, box-shadow 0.18s;
+        }
+        .field textarea { resize: vertical; min-height: 66px; line-height: 1.45; }
+        .field input:focus, .field textarea:focus, .field select:focus {
+            border-color: var(--lime); box-shadow: 0 0 0 3px rgba(180, 247, 46, 0.14);
+        }
+        .field select option { background: #111115; color: #fff; }
+        .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+        .pass-wrap { position: relative; }
+        .pass-wrap input { padding-right: 44px; }
+        .pass-eye {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+            width: 32px; height: 32px; border: none; background: transparent;
+            color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        .btn-lime {
+            width: 100%; padding: 14px; border: none; border-radius: 14px;
+            background: var(--lime); color: #09090B;
+            font-size: 0.86rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+            cursor: pointer; box-shadow: var(--lime-glow); transition: transform 0.14s, opacity 0.14s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-lime:active { transform: scale(0.97); opacity: 0.9; }
+
+        .btn-ghost {
+            width: 100%; padding: 12px 14px; border-radius: 13px;
+            background: var(--bg-elev); border: 1px solid var(--border);
+            color: #fff; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.5px;
+            text-transform: uppercase; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .btn-ghost:active { background: #22222A; }
+
+        .login-error {
+            display: none; text-align: left; margin-bottom: 13px; padding: 11px 13px; border-radius: 12px;
+            background: var(--danger-dim); border: 1px solid rgba(244, 63, 94, 0.42);
+            color: #FDA4AF; font-size: 0.73rem; font-weight: 500; line-height: 1.45; word-break: break-word;
+        }
+
+        .disc-strip {
+            width: 100%; margin-top: 13px; padding: 11px 13px; border-radius: 14px; text-align: left;
+            background: var(--bg-input); border: 1px solid var(--border);
+            font-size: 0.68rem; color: var(--text-dim); line-height: 1.5;
+        }
+        .disc-strip b { color: var(--lime); }
+
+        .saved-wrap { width: 100%; margin-top: 14px; display: none; }
+        .saved-head {
+            display: flex; justify-content: space-between; padding: 0 4px 7px;
+            font-size: 0.64rem; font-weight: 700; letter-spacing: 0.9px; text-transform: uppercase; color: var(--text-muted);
+        }
+        .saved-item {
+            width: 100%; background: var(--bg-bento); border: 1px solid var(--border);
+            border-radius: 13px; padding: 10px 13px; margin-bottom: 7px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+        }
+        .saved-host { font-size: 0.76rem; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+
+        /* --- MAIN APP SHELL --- */
+        .app-shell {
+            max-width: 600px; margin: 0 auto; min-height: 100dvh;
+            padding-bottom: calc(var(--nav-h) + 34px + env(safe-area-inset-bottom));
+            display: none; flex-direction: column;
+        }
+
+        .topbar {
+            position: sticky; top: 0; z-index: 60;
+            background: rgba(9, 9, 11, 0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 16px 12px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .top-badge-ico {
+            width: 36px; height: 36px; border-radius: 11px; background: var(--lime); color: #09090B;
+            display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
+        }
+        .top-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.3px; line-height: 1.1; }
+        .top-title span { color: var(--lime); }
+        .top-sub { font-size: 0.64rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+        .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .sq-ico-btn {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: var(--bg-bento); border: 1px solid var(--border);
+            color: #fff; font-size: 0.86rem;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .sq-ico-btn:active { transform: scale(0.92); background: var(--bg-elev); }
+        .sq-ico-btn.danger { color: var(--danger); border-color: rgba(244, 63, 94, 0.3); }
+
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- BENTO STATS --- */
+        .stats-bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 16px 10px; }
+        .stat-tile {
+            background: var(--bg-bento); border: 1px solid var(--border); border-radius: 16px;
+            padding: 11px 6px; text-align: center; cursor: pointer; transition: 0.15s;
+        }
+        .stat-tile:active { transform: scale(0.95); border-color: var(--lime-border); }
+        .stat-tile.t-lime { border-color: var(--lime-border); }
+        .stat-num { font-size: 1.24rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; line-height: 1.1; }
+        .stat-lbl { font-size: 0.54rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+
+        /* --- TOOLBAR, CHIPS & BULK --- */
+        .toolbar { display: flex; gap: 9px; padding: 4px 16px 10px; align-items: center; }
+        .search-wrap { position: relative; flex: 1; }
+        .search-wrap i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.86rem; }
+        .search-input {
+            width: 100%; height: 45px; border-radius: 14px;
+            background: var(--bg-bento); border: 1px solid var(--border);
+            padding: 0 14px 0 39px; color: #fff; font-size: 0.86rem; font-weight: 500; outline: none;
+        }
+        .search-input:focus { border-color: var(--lime); }
+        .add-btn {
+            width: 45px; height: 45px; border-radius: 14px; border: none;
+            background: var(--lime); color: #09090B; font-size: 1.15rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; box-shadow: var(--lime-glow);
+        }
+        .add-btn:active { transform: scale(0.92); }
+
+        .chips-row { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 0 16px 11px; scrollbar-width: none; }
+        .chip {
+            padding: 7px 14px; border-radius: 11px;
+            background: var(--bg-bento); border: 1px solid var(--border);
+            color: var(--text-dim); font-size: 0.68rem; font-weight: 700;
+            letter-spacing: 0.5px; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+        }
+        .chip.active { background: var(--lime); border-color: var(--lime); color: #09090B; }
+
+        .bulk-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 0 16px 12px; }
+        .bulk-btn {
+            background: var(--bg-bento); border: 1px solid var(--border); border-radius: 12px;
+            padding: 9px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            cursor: pointer; font-size: 0.56rem; font-weight: 700; text-transform: uppercase;
+            line-height: 1.15; text-align: center; color: var(--text-dim);
+        }
+        .bulk-btn i { font-size: 0.84rem; }
+        .bulk-btn:active { background: var(--bg-elev); }
+        .bulk-btn.lime { color: var(--lime); border-color: var(--lime-border); }
+        .bulk-btn.red { color: var(--danger); border-color: rgba(244, 63, 94, 0.32); }
+        .bulk-btn.amber { color: var(--warning); border-color: rgba(245, 158, 11, 0.32); }
+
+        .pager-bar {
+            display: none; align-items: center; justify-content: space-between; gap: 8px;
+            margin: 0 16px 10px; padding: 8px 12px; border-radius: 12px;
+            background: var(--bg-bento); border: 1px solid var(--border);
+            font-size: 0.7rem; font-weight: 600; color: var(--text-dim);
+        }
+        .pager-btns { display: flex; gap: 6px; }
+        .pager-btn {
+            padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-elev); color: #fff; font-size: 0.66rem; font-weight: 700; cursor: pointer;
+        }
+        .pager-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        /* --- KEY CARDS --- */
+        .list-area { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+        .key-card {
+            background: var(--bg-bento); border: 1px solid var(--border);
+            border-radius: 18px; overflow: hidden; contain: content;
+        }
+        .key-card.expanded { border-color: var(--lime-border); }
+        .key-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 13px 14px; cursor: pointer; user-select: none;
+        }
+        .key-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .key-dot-box {
+            width: 36px; height: 36px; border-radius: 11px; background: var(--bg-elev);
+            border: 1px solid var(--border); color: var(--lime);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.9rem;
+        }
+        .key-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+        .key-row-1 { display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .key-name { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .copy-ico { color: var(--text-muted); font-size: 0.76rem; cursor: pointer; padding: 2px 4px; flex-shrink: 0; }
+        .copy-ico:active { color: var(--lime); }
+
+        .key-row-2 { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 0.68rem; font-weight: 600; color: var(--text-dim); }
+        .key-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .status-badge {
+            padding: 4px 10px; border-radius: 8px; font-size: 0.58rem; font-weight: 700;
+            letter-spacing: 0.5px; text-transform: uppercase;
+        }
+        .status-badge.active { background: var(--lime-soft); color: var(--lime); }
+        .status-badge.unused { background: var(--indigo-soft); color: #C4B5FD; }
+        .status-badge.expired { background: var(--warning-dim); color: var(--warning); }
+
+        .chev { color: var(--text-muted); font-size: 0.74rem; transition: transform 0.2s; }
+        .key-card.expanded .chev { transform: rotate(180deg); color: var(--lime); }
+
+        .key-body {
+            display: none; padding: 12px 14px 14px;
+            border-top: 1px solid var(--border); background: #0C0C10;
+            flex-direction: column; gap: 10px;
+        }
+        .key-card.expanded .key-body { display: flex; }
+
+        .info-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+            background: var(--bg-bento); border: 1px solid var(--border);
+            border-radius: 12px; padding: 10px 12px;
+        }
+        .info-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .info-k { font-size: 0.56rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-v { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .dev-box { background: var(--bg-bento); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+        .dev-box-head { display: flex; justify-content: space-between; font-size: 0.55rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; }
+        .dev-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .dev-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .dev-id { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700; color: var(--lime); cursor: pointer; word-break: break-all; }
+
+        .action-row { display: flex; gap: 6px; flex-wrap: wrap; }
+        .act-btn {
+            flex: 1; min-width: 64px; padding: 9px 6px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--bg-elev); color: #fff;
+            font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer;
+        }
+        .act-btn:active { transform: scale(0.95); }
+        .act-btn.lime { background: var(--lime-soft); border-color: var(--lime-border); color: var(--lime); }
+        .act-btn.indigo { background: var(--indigo-soft); border-color: var(--indigo-border); color: #C4B5FD; }
+        .act-btn.warn { background: var(--warning-dim); border-color: rgba(245, 158, 11, 0.3); color: var(--warning); }
+        .act-btn.danger { background: var(--danger-dim); border-color: rgba(244, 63, 94, 0.32); color: #FDA4AF; }
+
+        /* --- LIVE SWIPE CARD PREVIEW --- */
+        .mode-switch {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+            background: var(--bg-bento); padding: 5px; border-radius: 14px; border: 1px solid var(--border);
+        }
+        .mode-btn {
+            padding: 9px; border-radius: 10px; border: none; background: transparent;
+            color: var(--text-dim); font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.5px; cursor: pointer;
+        }
+        .mode-btn.active { background: var(--lime); color: #09090B; }
+
+        .pv-wrap { display: flex; justify-content: center; }
+        .pv-swipe-card {
+            position: relative; width: 100%; max-width: 375px;
+            border-radius: 26px; padding: 16px; overflow: hidden;
+            background: #101116; border: 1.5px solid var(--border-strong);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.85);
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        #pv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.34; z-index: 0; pointer-events: none; }
+        .pv-grad {
+            position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: linear-gradient(180deg, rgba(9,9,11,0.45) 0%, rgba(9,9,11,0.92) 72%);
+        }
+        .pv-body { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 12px; }
+
+        .pv-top-bar { display: flex; justify-content: space-between; align-items: center; }
+        .pv-top-pills { display: flex; gap: 7px; }
+        .pv-icon-circle {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(24, 24, 30, 0.8); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.16); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 0.8rem; cursor: pointer;
+        }
+        .pv-follow-pill {
+            padding: 6px 14px; border-radius: 999px; background: var(--lime); color: #09090B;
+            font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+        }
+
+        .pv-profile { display: flex; align-items: center; gap: 12px; }
+        .pv-avatar { width: 58px; height: 58px; border-radius: 18px; overflow: hidden; border: 2px solid var(--lime); flex-shrink: 0; background: #18181E; }
+        .pv-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        #pv-name { font-size: 1.2rem; font-weight: 700; color: #fff; line-height: 1.15; }
+        #pv-handle { font-size: 0.74rem; color: var(--text-dim); margin-top: 2px; }
+
+        .pv-stats-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            background: rgba(17, 17, 21, 0.76); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 10px 8px; text-align: center;
+        }
+        .pv-st-v { font-size: 0.94rem; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace; }
+        .pv-st-l { font-size: 0.6rem; color: var(--text-dim); margin-top: 2px; }
+
+        .pv-input-bar {
+            height: 46px; border-radius: 14px; background: rgba(13, 13, 17, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14); padding: 0 7px 0 13px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .pv-mini-btns { display: flex; gap: 5px; flex-shrink: 0; }
+        .pv-mini-chip {
+            padding: 6px 10px; border-radius: 9px; background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12); font-size: 0.62rem; font-weight: 700; color: #fff;
+        }
+
+        .pv-swipe-track {
+            height: 52px; border-radius: 999px; background: rgba(17, 17, 21, 0.92);
+            border: 1.4px solid var(--lime-border); padding: 4px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .pv-swipe-knob {
+            width: 42px; height: 42px; border-radius: 50%; background: var(--lime); color: #09090B;
+            display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex-shrink: 0;
+        }
+        #pv-cta { flex: 1; text-align: center; font-size: 0.78rem; font-weight: 700; color: #fff; letter-spacing: 0.4px; }
+
+        /* --- SWITCH --- */
+        .switch-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 11px 13px; border-radius: 13px;
+            background: var(--bg-input); border: 1px solid var(--border); margin-bottom: 10px;
+        }
+        .switch-label { font-size: 0.8rem; font-weight: 600; color: #fff; }
+        .switch-sub { display: block; font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; }
+
+        .toggle { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; border-radius: 24px; cursor: pointer; background: #27272F; border: 1px solid var(--border); transition: 0.2s; }
+        .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 2px; top: 2px; border-radius: 50%; background: #A1A1AA; transition: 0.2s; }
+        .toggle input:checked + .slider { background: var(--lime); border-color: var(--lime); }
+        .toggle input:checked + .slider::before { transform: translateX(20px); background: #09090B; }
+
+        .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
+        .sec-title { display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: #fff; }
+        .sec-title i { color: var(--lime); }
+
+        .rules-textarea {
+            width: 100%; min-height: 185px; border-radius: 14px; border: 1px solid var(--border);
+            background: var(--bg-input); padding: 13px; color: #fff;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; line-height: 1.55;
+            outline: none; resize: vertical;
+        }
+        .rules-textarea:focus { border-color: var(--lime); }
+
+        .disc-block {
+            padding: 13px 14px; border-radius: 14px;
+            background: var(--bg-input); border: 1px solid var(--border); margin-bottom: 10px;
+        }
+        .disc-block h4 { font-size: 0.8rem; font-weight: 700; color: #fff; margin-bottom: 5px; display: flex; align-items: center; gap: 7px; }
+        .disc-block h4 i { color: var(--lime); }
+        .disc-block p { font-size: 0.75rem; color: var(--text-dim); line-height: 1.55; }
+
+        /* --- BOTTOM NAV (3 TABS: KEYS / SWIPE UI / LEGAL) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(11, 11, 14, 0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            display: none; justify-content: space-around; align-items: center; z-index: 500;
+        }
+        .nav-item {
+            flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; color: var(--text-muted); font-size: 0.6rem; font-weight: 700;
+            letter-spacing: 0.7px; text-transform: uppercase; cursor: pointer;
+        }
+        .nav-pill { width: 48px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: 0.18s; }
+        .nav-item.active .nav-pill { background: var(--lime); color: #09090B; }
+        .nav-item.active span { color: var(--lime); }
+
+        /* --- MODALS --- */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; justify-content: center; align-items: flex-end;
+            opacity: 0; visibility: hidden; pointer-events: none; transition: 0.22s ease;
+        }
+        .modal-overlay.center { align-items: center; padding: 20px; }
+        .modal-overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+        .modal-card {
+            width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+            background: var(--bg-bento); border-top: 1px solid var(--lime-border);
+            border-radius: 24px 24px 0 0; padding: 20px 20px 34px;
+            transform: translateY(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-overlay.center .modal-card { max-width: 375px; border-radius: 22px; border: 1px solid var(--border-strong); padding: 24px; text-align: center; transform: scale(0.92); }
+        .modal-overlay.active .modal-card { transform: translateY(0) scale(1); }
+        .modal-handle { width: 40px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.2); margin: -6px auto 16px; }
+        .modal-title { font-size: 1.06rem; font-weight: 700; text-align: center; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 16px; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+        .btn-cancel {
+            flex: 1; padding: 13px; border-radius: 12px; background: var(--bg-elev);
+            border: 1px solid var(--border); color: #fff; font-weight: 700; font-size: 0.82rem;
+            text-transform: uppercase; cursor: pointer;
+        }
+        .btn-confirm {
+            flex: 1.5; padding: 13px; border-radius: 12px; border: none;
+            background: var(--lime); color: #09090B; font-weight: 700; font-size: 0.82rem;
+            text-transform: uppercase; cursor: pointer; box-shadow: var(--lime-glow);
+        }
+        .btn-confirm.danger { background: var(--danger); color: #fff; box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35); }
+
+        .sq-btn {
+            width: 44px; height: 44px; border-radius: 12px;
+            background: var(--bg-elev); border: 1px solid var(--border); color: var(--lime);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+        }
+        .pill-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .dur-pill {
+            flex: 1 1 48px; padding: 7px 6px; border-radius: 9px; text-align: center;
+            background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 700; cursor: pointer;
+        }
+        .dur-pill:active { background: var(--lime); border-color: var(--lime); color: #09090B; }
+
+        .edit-dev-row { display: flex; gap: 7px; align-items: center; }
+        .edit-dev-row input {
+            flex: 1; height: 40px; padding: 0 12px; border-radius: 10px;
+            background: var(--bg-input); border: 1px solid var(--border); color: var(--lime);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; outline: none;
+        }
+        .empty-state { text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .credit-footer { text-align: center; padding: 20px 14px 6px; font-size: 0.64rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
+        .credit-footer span { color: var(--lime); }
+    </style>
+</head>
+<body>
+    <div id="toast"><i id="toast-ico" class="fas fa-check-circle"></i> <span id="toast-msg"></span></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-wrap">
+            <div class="brand-mark"><i class="fas fa-angles-right"></i></div>
+            <div class="login-title">Swipe <span>Admin</span></div>
+            <div class="login-sub">Open-Source Console • By DPMods</div>
+
+            <div class="bento">
+                <div class="field">
+                    <label>FIREBASE DATABASE URL</label>
+                    <input type="text" id="auth-url" class="mono" placeholder="https://your-db-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field">
+                    <label>DATABASE SECRET / TOKEN (OPTIONAL)</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="auth-secret" placeholder="Leave empty if RTDB rules are public" autocomplete="off">
+                        <button type="button" class="pass-eye" onclick="toggleSecretVis()"><i class="fas fa-eye" id="sec-eye"></i></button>
+                    </div>
+                </div>
+                <div class="switch-row" style="margin-bottom:14px;">
+                    <div>
+                        <span class="switch-label" style="font-size:0.76rem;">Remember &amp; Auto-Login</span>
+                        <span class="switch-sub">Save Firebase URL &amp; Token locally</span>
+                    </div>
+                    <label class="toggle"><input type="checkbox" id="auth-remember" checked><span class="slider"></span></label>
+                </div>
+                <div class="login-error" id="login-error"></div>
+                <button type="button" class="btn-lime" id="login-btn" onclick="login()">
+                    <i class="fas fa-plug"></i> Connect Swipe Admin
+                </button>
+                <button type="button" class="btn-ghost" id="force-btn" style="display:none; margin-top:10px; color:var(--lime);" onclick="forceOpen()">
+                    <i class="fas fa-unlock"></i> Force Open &amp; Push JSON
+                </button>
+
+                <div class="disc-strip">
+                    <b>Disclaimer:</b> Swipe Admin is an open-source Firebase management tool by <b>DPMods</b> for educational and legitimate developer use only. Not intended for any illegal activity or misuse. DPMods holds zero liability for user actions.
+                </div>
+            </div>
+
+            <div class="saved-wrap" id="saved-wrap">
+                <div class="saved-head">
+                    <span>SAVED DATABASES</span>
+                    <span style="color:var(--danger); cursor:pointer;" onclick="clearHistory()">CLEAR</span>
+                </div>
+                <div id="saved-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-shell" id="app-shell">
+        <header class="topbar">
+            <div class="top-left">
+                <div class="top-badge-ico"><i class="fas fa-angles-right"></i></div>
+                <div style="min-width:0;">
+                    <div class="top-title">Swipe <span>Admin</span></div>
+                    <div class="top-sub" id="hdr-sub">DPMods • @dp_mods</div>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button type="button" class="sq-ico-btn" onclick="refreshDatabase()" title="Sync"><i class="fas fa-sync-alt" id="reload-ico"></i></button>
+                <button type="button" class="sq-ico-btn danger" onclick="logout()" title="Switch DB / Exit"><i class="fas fa-power-off"></i></button>
+            </div>
+        </header>
+
+        <!-- VIEW 1: KEYS -->
+        <section id="view-keys" class="view active">
+            <div class="stats-bento">
+                <div class="stat-tile t-lime" onclick="setKeyFilter('all')">
+                    <div class="stat-num" id="st-total">0</div>
+                    <div class="stat-lbl">Total</div>
+                </div>
+                <div class="stat-tile" onclick="setKeyFilter('active')">
+                    <div class="stat-num" id="st-active" style="color:var(--lime);">0</div>
+                    <div class="stat-lbl">Active</div>
+                </div>
+                <div class="stat-tile" onclick="setKeyFilter('unused')">
+                    <div class="stat-num" id="st-unused" style="color:#C4B5FD;">0</div>
+                    <div class="stat-lbl">Unused</div>
+                </div>
+                <div class="stat-tile" onclick="setKeyFilter('expired')">
+                    <div class="stat-num" id="st-expired" style="color:var(--warning);">0</div>
+                    <div class="stat-lbl">Expired</div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="search-input" id="search-keys" placeholder="Search Key, HWID or DD/MM/YYYY..." oninput="debouncedKeySearch()">
+                </div>
+                <button type="button" class="add-btn" onclick="openAddKeyModal()" title="Generate Key"><i class="fas fa-plus"></i></button>
+            </div>
+
+            <div class="chips-row" id="key-chips">
+                <button type="button" class="chip active" data-filter="all">All</button>
+                <button type="button" class="chip" data-filter="active">Active</button>
+                <button type="button" class="chip" data-filter="unused">Unused</button>
+                <button type="button" class="chip" data-filter="expired">Expired</button>
+            </div>
+
+            <div class="bulk-grid">
+                <button type="button" class="bulk-btn lime" onclick="copyAllActiveKeys()"><i class="fas fa-copy"></i><span>Copy<br>Active</span></button>
+                <button type="button" class="bulk-btn" onclick="exportCsv()"><i class="fas fa-file-csv"></i><span>Export<br>CSV</span></button>
+                <button type="button" class="bulk-btn amber" onclick="bulkUnbindAll()"><i class="fas fa-unlink"></i><span>Unbind<br>All</span></button>
+                <button type="button" class="bulk-btn red" onclick="bulkDeleteExpired()"><i class="fas fa-calendar-xmark"></i><span>Clean<br>Expired</span></button>
+            </div>
+
+            <div class="pager-bar" id="pager-bar">
+                <span id="pager-info">Page 1 / 1</span>
+                <div class="pager-btns">
+                    <button type="button" class="pager-btn" id="pg-prev" onclick="goPage(currentPage - 1)">Prev</button>
+                    <button type="button" class="pager-btn" id="pg-next" onclick="goPage(currentPage + 1)">Next</button>
+                </div>
+            </div>
+
+            <div class="list-area" id="keys-list"></div>
+        </section>
+
+        <!-- VIEW 2: SWIPE CARD UI -->
+        <section id="view-card" class="view">
+            <div class="list-area" style="padding-top:14px; gap:14px;">
+
+                <div class="mode-switch">
+                    <button type="button" class="mode-btn active" id="mode-login" onclick="setDialogMode('login')">Login Mode</button>
+                    <button type="button" class="mode-btn" id="mode-welcome" onclick="setDialogMode('welcome')">Welcome Mode</button>
+                </div>
+
+                <!-- LIVE INTERACTIVE SWIPE CARD PREVIEW -->
+                <div class="pv-wrap">
+                    <div class="pv-swipe-card">
+                        <video id="pv-video" autoplay loop muted playsinline></video>
+                        <audio id="pv-audio" loop></audio>
+                        <div class="pv-grad"></div>
+
+                        <div class="pv-body">
+                            <div class="pv-top-bar">
+                                <span class="pv-follow-pill"><i class="fas fa-plus"></i> <span id="pv-follow">Follow</span></span>
+                                <div class="pv-top-pills">
+                                    <button type="button" class="pv-icon-circle" id="pv-mute-btn" onclick="togglePreviewAudio()" title="Test Music Preview">
+                                        <i class="fas fa-volume-xmark" id="pv-mute-ico"></i>
+                                    </button>
+                                    <span class="pv-icon-circle" title="Bookmark"><i class="far fa-bookmark"></i></span>
+                                </div>
+                            </div>
+
+                            <div class="pv-profile">
+                                <div class="pv-avatar"><img id="pv-avatar" alt="Avatar"></div>
+                                <div>
+                                    <div id="pv-name">DPMods</div>
+                                    <div id="pv-handle">@dp_mods</div>
+                                </div>
+                            </div>
+
+                            <div class="pv-stats-row">
+                                <div><div class="pv-st-v" id="pv-s1-v">4.9</div><div class="pv-st-l" id="pv-s1-l">Rating</div></div>
+                                <div><div class="pv-st-v" id="pv-s2-v">125</div><div class="pv-st-l" id="pv-s2-l">Posts</div></div>
+                                <div><div class="pv-st-v" id="pv-s3-v">12.4K</div><div class="pv-st-l" id="pv-s3-l">Followers</div></div>
+                            </div>
+
+                            <div class="pv-input-bar" id="pv-key-bar">
+                                <span id="pv-key-hint" style="font-size:0.78rem; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Enter License Key...</span>
+                                <div class="pv-mini-btns">
+                                    <span class="pv-mini-chip" id="pv-btn-copy">COPY</span>
+                                    <span class="pv-mini-chip" id="pv-btn-paste">PASTE</span>
+                                </div>
+                            </div>
+
+                            <div class="pv-swipe-track">
+                                <div class="pv-swipe-knob"><i class="fas fa-angles-right"></i></div>
+                                <div id="pv-cta">Swipe to Login</div>
+                                <span style="width:36px;"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIALOG & AUDIO -->
+                <div class="bento">
+                    <div class="sec-head"><span class="sec-title"><i class="fas fa-sliders"></i> Dialog &amp; Audio</span></div>
+                    <div class="field">
+                        <label>dialog_mode</label>
+                        <select id="fc-mode" onchange="setDialogMode(this.value)">
+                            <option value="login">login</option>
+                            <option value="welcome">welcome</option>
+                        </select>
+                    </div>
+                    <div class="switch-row">
+                        <div><span class="switch-label">show_dialog</span><span class="switch-sub">Display swipe card on app launch</span></div>
+                        <label class="toggle"><input type="checkbox" id="fc-show-dialog"><span class="slider"></span></label>
+                    </div>
+                    <div class="switch-row">
+                        <div><span class="switch-label">cancelable</span><span class="switch-sub">Allow closing dialog on outside tap</span></div>
+                        <label class="toggle"><input type="checkbox" id="fc-cancelable"><span class="slider"></span></label>
+                    </div>
+                    <div class="switch-row">
+                        <div><span class="switch-label">show_mute_btn</span><span class="switch-sub">Show audio mute button on card</span></div>
+                        <label class="toggle"><input type="checkbox" id="fc-show-mute" onchange="syncPreview()"><span class="slider"></span></label>
+                    </div>
+                    <div class="switch-row">
+                        <div><span class="switch-label">default_muted</span><span class="switch-sub">Start background music muted</span></div>
+                        <label class="toggle"><input type="checkbox" id="fc-def-muted"><span class="slider"></span></label>
+                    </div>
+                    <div class="field"><label>bg_video_url</label><input type="text" id="fc-video" class="mono" oninput="syncPreview()"></div>
+                    <div class="field" style="margin-bottom:0;"><label>music_url</label><input type="text" id="fc-music" class="mono" oninput="syncPreview()"></div>
+                </div>
+
+                <!-- PROFILE & LINKS -->
+                <div class="bento">
+                    <div class="sec-head"><span class="sec-title"><i class="fas fa-user-astronaut"></i> Profile &amp; Links</span></div>
+                    <div class="field-row">
+                        <div class="field"><label>name</label><input type="text" id="fc-name" oninput="syncPreview()"></div>
+                        <div class="field"><label>handle</label><input type="text" id="fc-handle" oninput="syncPreview()"></div>
+                    </div>
+                    <div class="field"><label>avatar_url</label><input type="text" id="fc-avatar" class="mono" oninput="syncPreview()"></div>
+                    <div class="field-row">
+                        <div class="field"><label>follow_text</label><input type="text" id="fc-follow-txt" oninput="syncPreview()"></div>
+                        <div class="field"><label>follow_url</label><input type="text" id="fc-follow-url" class="mono"></div>
+                    </div>
+                    <div class="field" style="margin-bottom:0;"><label>bookmark_url</label><input type="text" id="fc-bookmark-url" class="mono"></div>
+                </div>
+
+                <!-- 3 STATS BLOCK -->
+                <div class="bento">
+                    <div class="sec-head"><span class="sec-title"><i class="fas fa-chart-simple"></i> Profile Stats</span></div>
+                    <div class="field-row">
+                        <div class="field"><label>stat1_val</label><input type="text" id="fc-s1-v" oninput="syncPreview()"></div>
+                        <div class="field"><label>stat1_label</label><input type="text" id="fc-s1-l" oninput="syncPreview()"></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field"><label>stat2_val</label><input type="text" id="fc-s2-v" oninput="syncPreview()"></div>
+                        <div class="field"><label>stat2_label</label><input type="text" id="fc-s2-l" oninput="syncPreview()"></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field" style="margin-bottom:0;"><label>stat3_val</label><input type="text" id="fc-s3-v" oninput="syncPreview()"></div>
+                        <div class="field" style="margin-bottom:0;"><label>stat3_label</label><input type="text" id="fc-s3-l" oninput="syncPreview()"></div>
+                    </div>
+                </div>
+
+                <!-- INPUT & SWIPE CTA -->
+                <div class="bento">
+                    <div class="sec-head"><span class="sec-title"><i class="fas fa-keyboard"></i> Input &amp; Swipe CTA</span></div>
+                    <div class="field"><label>key_hint</label><input type="text" id="fc-key-hint" oninput="syncPreview()"></div>
+                    <div class="field-row">
+                        <div class="field"><label>btn_copy</label><input type="text" id="fc-btn-copy" oninput="syncPreview()"></div>
+                        <div class="field"><label>btn_paste</label><input type="text" id="fc-btn-paste" oninput="syncPreview()"></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field" style="margin-bottom:0;"><label>cta_login_text</label><input type="text" id="fc-cta-login" oninput="syncPreview()"></div>
+                        <div class="field" style="margin-bottom:0;"><label>cta_welcome_text</label><input type="text" id="fc-cta-welcome" oninput="syncPreview()"></div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-lime" id="save-card-btn" onclick="saveFreeCard()">
+                    <i class="fas fa-cloud-arrow-up"></i> Save free_card Config
+                </button>
+
+                <div class="field-row">
+                    <button type="button" class="btn-ghost" onclick="copyFullJson()"><i class="fas fa-copy"></i> Copy JSON</button>
+                    <button type="button" class="btn-ghost" onclick="exportJson()"><i class="fas fa-download"></i> Export .json</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: RULES & DISCLAIMER -->
+        <section id="view-legal" class="view">
+            <div class="list-area" style="padding-top:14px; gap:14px;">
+
+                <div class="bento">
+                    <div class="sec-head">
+                        <span class="sec-title"><i class="fas fa-shield-halved"></i> Default Firebase Rules</span>
+                        <button type="button" class="act-btn lime" style="flex:0; padding:6px 12px;" onclick="fetchRules()">
+                            <i class="fas fa-download"></i> Fetch
+                        </button>
+                    </div>
+                    <p style="font-size:0.74rem; color:var(--text-dim); line-height:1.45; margin-bottom:11px;">
+                        Default Read-Only RTDB rules (<code class="mono">.read: true</code>, <code class="mono">.write: false</code>). Requires your <b>Database Secret</b> to push to <code class="mono">.settings/rules.json</code>.
+                    </p>
+                    <textarea id="rules-editor" class="rules-textarea" spellcheck="false"></textarea>
+                    <div id="rules-status" style="font-size:0.72rem; font-weight:700; color:var(--lime); margin:8px 2px 12px;">Default rules ready.</div>
+                    <div class="field-row" style="margin-bottom:10px;">
+                        <button type="button" class="btn-ghost" onclick="loadDefaultRules()"><i class="fas fa-rotate-left"></i> Reset Default</button>
+                        <button type="button" class="btn-ghost" onclick="copyText($('rules-editor').value)"><i class="fas fa-copy"></i> Copy Rules</button>
+                    </div>
+                    <button type="button" class="btn-lime" id="push-rules-btn" onclick="pushRules()">
+                        <i class="fas fa-cloud-arrow-up"></i> Push Default Rules
+                    </button>
+                </div>
+
+                <div class="bento">
+                    <div class="sec-head"><span class="sec-title"><i class="fas fa-scale-balanced"></i> Legal Disclaimer</span></div>
+                    <div class="disc-block">
+                        <h4><i class="fas fa-code-branch"></i> Open-Source Software</h4>
+                        <p><b>Swipe Admin</b> is an open-source, client-side Firebase Realtime Database management interface built by <b>DPMods</b> for educational and legitimate developer workflows.</p>
+                    </div>
+                    <div class="disc-block">
+                        <h4><i class="fas fa-ban"></i> No Illegal Activity</h4>
+                        <p>This panel is <b>not</b> created or intended for any misuse, unauthorized modification, or illegal activity. It does not host or distribute any third-party apps or copyrighted content.</p>
+                    </div>
+                    <div class="disc-block" style="margin-bottom:0;">
+                        <h4><i class="fas fa-user-shield"></i> Zero Liability</h4>
+                        <p><b>DPMods is not responsible for any kind of misuse, activity, or legal case.</b> Users are solely responsible for their own Firebase database, connected apps, and compliance with all applicable laws.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="credit-footer"><span>Swipe Admin</span> • Open Source By DPMods</footer>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav" id="bottom-nav">
+        <div class="nav-item active" data-view="keys">
+            <div class="nav-pill"><i class="fas fa-key"></i></div>
+            <span>Keys</span>
+        </div>
+        <div class="nav-item" data-view="card">
+            <div class="nav-pill"><i class="fas fa-angles-right"></i></div>
+            <span>Swipe UI</span>
+        </div>
+        <div class="nav-item" data-view="legal">
+            <div class="nav-pill"><i class="fas fa-scale-balanced"></i></div>
+            <span>Legal</span>
+        </div>
+    </nav>
+
+    <!-- MODAL: ADD KEY -->
+    <div class="modal-overlay" id="modal-add-key">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <div class="modal-title">Generate License Key</div>
+
+            <div class="switch-row">
+                <div><span class="switch-label">Bulk Generate</span><span class="switch-sub">Create multiple keys at once</span></div>
+                <label class="toggle"><input type="checkbox" id="add-bulk" onchange="toggleBulk(this.checked)"><span class="slider"></span></label>
+            </div>
+
+            <div class="field" id="add-single-wrap">
+                <label>KEY ID</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="add-key-id" class="mono" placeholder="DP-VIP-XXXXXX">
+                    <button type="button" class="sq-btn" onclick="randomizeKey()"><i class="fas fa-dice"></i></button>
+                </div>
+            </div>
+
+            <div class="field" id="add-bulk-wrap" style="display:none;">
+                <label>QUANTITY (2–100)</label>
+                <input type="number" id="add-bulk-qty" class="mono" value="10" min="2" max="100">
+            </div>
+
+            <div class="field-row">
+                <div class="field"><label>EXPIRES_DATE (DD/MM/YYYY)</label><input type="date" id="add-date" class="mono"></div>
+                <div class="field"><label>MAX_DEVICES</label><input type="number" id="add-limit" class="mono" value="1" min="1"></div>
+            </div>
+
+            <div class="pill-grid" style="margin-bottom:14px;">
+                <button type="button" class="dur-pill" onclick="setDateOffset('add-date',1)">+1d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('add-date',3)">+3d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('add-date',7)">+7d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('add-date',30)">+30d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('add-date',365)">+1y</button>
+            </div>
+
+            <div class="field" id="add-hwid-wrap" style="margin-bottom:0;">
+                <label>PRE-BIND HWID (OPTIONAL)</label>
+                <input type="text" id="add-hwid" class="mono" placeholder="Leave blank for unbound">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn-confirm" onclick="saveNewKey()">Generate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BULK RESULT -->
+    <div class="modal-overlay center" id="modal-bulk-result">
+        <div class="modal-card">
+            <div class="modal-title" style="color:var(--lime); margin-bottom:8px;">Keys Generated</div>
+            <textarea id="bulk-result-text" class="rules-textarea" style="min-height:140px; text-align:left;" readonly></textarea>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Close</button>
+                <button type="button" class="btn-confirm" onclick="copyText($('bulk-result-text').value); closeModals();"><i class="fas fa-copy"></i> Copy All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT KEY -->
+    <div class="modal-overlay" id="modal-edit-key">
+        <div class="modal-card">
+            <div class="modal-handle"></div>
+            <div class="modal-title">Edit Key</div>
+
+            <div class="field"><label>KEY ID</label><input type="text" id="edit-key-id" class="mono" readonly style="opacity:0.65;"></div>
+
+            <div class="field-row">
+                <div class="field"><label>EXPIRES_DATE</label><input type="date" id="edit-date" class="mono"></div>
+                <div class="field"><label>MAX_DEVICES</label><input type="number" id="edit-limit" class="mono" min="1"></div>
+            </div>
+
+            <div class="pill-grid" style="margin-bottom:14px;">
+                <button type="button" class="dur-pill" onclick="setDateOffset('edit-date',1)">+1d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('edit-date',7)">+7d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('edit-date',30)">+30d</button>
+                <button type="button" class="dur-pill" onclick="setDateOffset('edit-date',365)">+1y</button>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+                <label>BOUND DEVICES (OPTIONAL HWIDs)</label>
+                <div id="edit-dev-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <button type="button" class="btn-ghost" style="margin-top:9px; border-style:dashed; border-color:var(--lime-border); color:var(--lime);" onclick="addEditDevRow()">
+                    <i class="fas fa-plus"></i> Add HWID
+                </button>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn-confirm" onclick="saveEditedKey()">Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM -->
+    <div class="modal-overlay center" id="modal-confirm">
+        <div class="modal-card">
+            <div style="width:48px;height:48px;border-radius:14px;background:var(--danger-dim);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:1.25rem;margin:0 auto 12px;">
+                <i class="fas fa-triangle-exclamation"></i>
+            </div>
+            <div class="modal-title" id="confirm-title" style="margin-bottom:6px;">Confirm</div>
+            <p id="confirm-msg" style="font-size:0.8rem;color:var(--text-dim);line-height:1.45;word-break:break-word;"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeConfirm()">Cancel</button>
+                <button type="button" class="btn-confirm danger" id="confirm-yes">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_DB = {
+            free_card: {
+                show_dialog: true,
+                dialog_mode: "login",
+                cancelable: false,
+                bg_video_url: "https://assets.mixkit.co/videos/preview/mixkit-abstract-green-fluid-waves-background-41547-large.mp4",
+                music_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                show_mute_btn: true,
+                default_muted: false,
+                avatar_url: "https://4kwallpapers.com/images/walls/thumbs_3t/27615.jpg",
+                name: "DPMods",
+                handle: "@dp_mods",
+                follow_text: "Follow",
+                follow_url: "https://t.me/DP_Mods",
+                bookmark_url: "https://dpmods.com",
+                stat1_val: "4.9",
+                stat1_label: "Rating",
+                stat2_val: "125",
+                stat2_label: "Posts",
+                stat3_val: "12.4K",
+                stat3_label: "Followers",
+                key_hint: "Enter License Key...",
+                btn_copy: "COPY",
+                btn_paste: "PASTE",
+                cta_welcome_text: "Swipe to Continue",
+                cta_login_text: "Swipe to Login"
+            },
+            keys: {
+                "DP-VIP-31DEC": {
+                    expires_date: "31/12/2026",
+                    max_devices: 3
+                },
+                "DP-TEST-1DEV": {
+                    expires_date: "30/11/2026",
+                    max_devices: 1
+                }
+            }
+        };
+
+        const DEFAULT_RULES_RAW = `{
+  /* Visit https://firebase.google.com/docs/database/security to learn more about security rules. */
+  "rules": {
+    ".read": true,
+    ".write": false
+  }
+}`;
+
+        const STORE_URL = 'swipe_admin_url';
+        const STORE_SEC = 'swipe_admin_sec';
+        const STORE_CONNS = 'swipe_admin_conns';
+        const STORE_AUTO = 'swipe_admin_auto';
+        const STORE_ORDER = 'swipe_admin_order';
+        const PAGE_SIZE = 25;
+
+        let DB_URL = '';
+        let DB_SECRET = '';
+        let DB = structuredClone(DEFAULT_DB);
+
+        let KEY_INDEX = [];
+        let FILTERED = [];
+        let lastKeysHash = '';
+        let currentFilter = 'all';
+        let currentQuery = '';
+        let currentPage = 1;
+        let totalPages = 1;
+        let editingKeyId = '';
+        let currentVideoSrc = '';
+        let currentAudioSrc = '';
+        let confirmCb = null;
+        let searchTimer = null;
+        let toastTimer = null;
+        let pollTimer = null;
+
+        const $ = (id) => document.getElementById(id);
+        const getStore = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+        const setStore = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+        function esc(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function cleanPart(s) { return String(s ?? '').trim().replace(/[.#$\[\]\/]/g, ''); }
+
+        function sanitizeUrl(raw) {
+            if (!raw) return '';
+            let u = raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '');
+            const m = u.match(/\/database\/([a-zA-Z0-9-]+)\/data/i);
+            if (m && m[1]) return `https://${m[1]}.firebaseio.com`;
+            if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+            u = u.replace(/^http:\/\//i, 'https://');
+            return u.split('?')[0].replace(/\/\.json$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+        }
+        function sanitizeToken(raw) { return raw ? raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '') : ''; }
+
+        function fbUrl(nodePath = '', withAuth = true) {
+            const clean = nodePath ? `/${nodePath.replace(/^\/+/, '')}` : '/';
+            const part = clean === '/' ? '/.json' : `${clean}.json`;
+            const auth = (withAuth && DB_SECRET) ? `?auth=${encodeURIComponent(DB_SECRET)}` : '';
+            return `${DB_URL}${part}${auth}`;
+        }
+
+        function toast(msg, type = 'success', icon = null) {
+            const el = $('toast');
+            $('toast-msg').textContent = msg;
+            el.className = `show ${type}`;
+            $('toast-ico').className = `fas ${icon || (type === 'success' ? 'fa-check-circle' : 'fa-triangle-exclamation')}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function copyText(text, ev) {
+            if (ev) ev.stopPropagation();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => toast('Copied!', 'success', 'fa-copy')).catch(() => fallbackCopy(text));
+            } else fallbackCopy(text);
+        }
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); toast('Copied!', 'success', 'fa-copy'); } catch { toast('Copy failed', 'error'); }
+            ta.remove();
+        }
+
+        function toggleSecretVis() {
+            const i = $('auth-secret'), e = $('sec-eye');
+            if (i.type === 'password') { i.type = 'text'; e.className = 'fas fa-eye-slash'; }
+            else { i.type = 'password'; e.className = 'fas fa-eye'; }
+        }
+
+        function getOrderMap() { try { return JSON.parse(getStore(STORE_ORDER, '{}')) || {}; } catch { return {}; } }
+        function stampOrder(ids) {
+            const m = getOrderMap();
+            const now = Date.now();
+            ids.forEach((id, i) => { m[id] = now + (ids.length - i); });
+            setStore(STORE_ORDER, JSON.stringify(m));
+        }
+
+        function askConfirm(title, msg, cb) {
+            $('confirm-title').textContent = title;
+            $('confirm-msg').textContent = msg;
+            confirmCb = cb;
+            $('modal-confirm').classList.add('active');
+        }
+        function closeConfirm() { $('modal-confirm').classList.remove('active'); confirmCb = null; }
+        $('confirm-yes').addEventListener('click', async () => { const cb = confirmCb; closeConfirm(); if (cb) await cb(); });
+
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active')); }
+        document.querySelectorAll('.modal-overlay').forEach(ov => {
+            ov.addEventListener('click', (e) => {
+                if (e.target === ov) {
+                    if (ov.id === 'modal-confirm') closeConfirm();
+                    else ov.classList.remove('active');
+                }
+            });
+        });
+
+        /* --- DD/MM/YYYY HELPERS --- */
+        const pad2 = (n) => String(n).padStart(2, '0');
+        function parseDMY(str) {
+            if (!str || typeof str !== 'string') return null;
+            const p = str.trim().split(/[\/\-]/);
+            if (p.length !== 3) return null;
+            const [d, m, y] = p[0].length === 4 ? [Number(p[2]), Number(p[1]), Number(p[0])] : [Number(p[0]), Number(p[1]), Number(p[2])];
+            if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
+            return new Date(y, m - 1, d, 23, 59, 59, 999);
+        }
+        function ymdToDmy(ymd) {
+            if (!ymd) return '';
+            const [y, m, d] = ymd.split('-');
+            return `${d.padStart(2, '0')}/${m.padStart(2, '0')}/${y}`;
+        }
+        function dmyToYmd(dmy) {
+            const dt = parseDMY(dmy);
+            if (!dt) return '';
+            return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+        }
+        function setDateOffset(inputId, days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            $(inputId).value = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+
+        /* --- SAVED CONNECTIONS --- */
+        function getSaved() { try { return JSON.parse(getStore(STORE_CONNS, '[]')) || []; } catch { return []; } }
+        function saveConn(url, secret, remember) {
+            setStore(STORE_AUTO, remember ? '1' : '0');
+            if (remember) {
+                setStore(STORE_URL, url); setStore(STORE_SEC, secret);
+                const list = getSaved().filter(c => c.url !== url);
+                list.unshift({ url, secret });
+                if (list.length > 5) list.pop();
+                setStore(STORE_CONNS, JSON.stringify(list));
+            }
+        }
+        function renderHistory() {
+            const list = getSaved();
+            const wrap = $('saved-wrap');
+            if (!list.length) { wrap.style.display = 'none'; return; }
+            wrap.style.display = 'block';
+            $('saved-list').innerHTML = list.map((c, i) => `
+                <div class="saved-item" data-cidx="${i}">
+                    <i class="fas fa-database" style="color:var(--lime);font-size:0.82rem;"></i>
+                    <span class="saved-host mono">${esc(c.url.replace(/^https?:\/\//, ''))}</span>
+                    <i class="fas fa-trash" style="color:var(--danger);font-size:0.75rem;padding:4px;" data-didx="${i}"></i>
+                </div>
+            `).join('');
+        }
+        $('saved-list').addEventListener('click', (e) => {
+            const del = e.target.closest('[data-didx]');
+            if (del) {
+                e.stopPropagation();
+                const list = getSaved(); list.splice(Number(del.dataset.didx), 1);
+                setStore(STORE_CONNS, JSON.stringify(list)); renderHistory(); return;
+            }
+            const item = e.target.closest('[data-cidx]');
+            if (item) {
+                const c = getSaved()[Number(item.dataset.cidx)];
+                if (c) { $('auth-url').value = c.url; $('auth-secret').value = c.secret || ''; login(); }
+            }
+        });
+        function clearHistory() { setStore(STORE_CONNS, '[]'); renderHistory(); toast('History cleared'); }
+
+        /* --- FIREBASE TRANSPORT --- */
+        function normalizeDB(raw) {
+            const d = (raw && typeof raw === 'object') ? raw : {};
+            return {
+                ...d,
+                free_card: { ...structuredClone(DEFAULT_DB.free_card), ...(d.free_card || {}) },
+                keys: (d.keys && typeof d.keys === 'object') ? d.keys : {}
+            };
+        }
+
+        async function fbWrite(nodePath, dataObj) {
+            if (!DB_URL) return false;
+            const target = fbUrl(nodePath);
+            const method = dataObj === null ? 'DELETE' : 'PUT';
+            try {
+                const opts = { method };
+                if (dataObj !== null) opts.body = JSON.stringify(dataObj);
+                const r = await fetch(target, opts);
+                if (r.ok) return true;
+            } catch {}
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const r2 = await fetch(`${target}${sep}x-http-method-override=${method}`, {
+                    method: 'POST', body: dataObj === null ? '' : JSON.stringify(dataObj)
+                });
+                return r2.ok;
+            } catch { return false; }
+        }
+
+        async function fbPatch(nodePath, patchObj) {
+            if (!DB_URL) return false;
+            const target = fbUrl(nodePath);
+            try {
+                const r = await fetch(target, { method: 'PATCH', body: JSON.stringify(patchObj) });
+                if (r.ok) return true;
+            } catch {}
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const r2 = await fetch(`${target}${sep}x-http-method-override=PATCH`, {
+                    method: 'POST', body: JSON.stringify(patchObj)
+                });
+                return r2.ok;
+            } catch { return false; }
+        }
+
+        async function login(isAuto = false) {
+            const btn = $('login-btn');
+            const err = $('login-error');
+            const fbtn = $('force-btn');
+            err.style.display = 'none';
+
+            DB_URL = sanitizeUrl($('auth-url').value);
+            DB_SECRET = sanitizeToken($('auth-secret').value);
+            $('auth-url').value = DB_URL;
+            $('auth-secret').value = DB_SECRET;
+
+            if (!DB_URL) { if (!isAuto) toast('Enter Firebase Database URL', 'error'); return; }
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+            try {
+                let res = await fetch(fbUrl('', true));
+                if ((res.status === 401 || res.status === 403) && DB_SECRET) {
+                    const pub = await fetch(fbUrl('', false));
+                    if (pub.ok) { res = pub; DB_SECRET = ''; $('auth-secret').value = ''; }
+                }
+                if (!res.ok) {
+                    const body = await res.json().catch(() => ({}));
+                    throw new Error(body.error || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                DB = (data && typeof data === 'object') ? normalizeDB(data) : structuredClone(DEFAULT_DB);
+                if (!data) await fbPatch('', { free_card: DB.free_card, keys: DB.keys });
+
+                lastKeysHash = JSON.stringify(DB.keys || {});
+                saveConn(DB_URL, DB_SECRET, $('auth-remember').checked);
+                enterApp();
+                toast(isAuto ? 'Auto-connected to Swipe Admin' : 'Connected to Swipe Admin');
+                startPolling();
+            } catch (e) {
+                btn.innerHTML = '<i class="fas fa-plug"></i> Connect Swipe Admin';
+                err.style.display = 'block';
+                err.innerHTML = `<b>Connection failed:</b> ${esc(e.message)}<br>Verify your Database URL, Secret Token, or RTDB rules.`;
+                fbtn.style.display = 'inline-flex';
+                if (!isAuto) toast('Connection failed', 'error');
+            }
+        }
+
+        async function forceOpen() {
+            DB_URL = sanitizeUrl($('auth-url').value);
+            DB_SECRET = sanitizeToken($('auth-secret').value);
+            if (!DB_URL) return toast('Enter Firebase Database URL', 'error');
+            saveConn(DB_URL, DB_SECRET, $('auth-remember').checked);
+            DB = structuredClone(DEFAULT_DB);
+            lastKeysHash = JSON.stringify(DB.keys);
+            const ok = await fbPatch('', { free_card: DB.free_card, keys: DB.keys });
+            enterApp();
+            toast(ok ? 'Opened & synced' : 'Opened locally (push blocked)', ok ? 'success' : 'error');
+            startPolling();
+        }
+
+        function enterApp() {
+            const ls = $('login-screen');
+            ls.style.opacity = '0';
+            ls.style.pointerEvents = 'none';
+            setTimeout(() => {
+                ls.style.display = 'none';
+                $('app-shell').style.display = 'flex';
+                $('bottom-nav').style.display = 'flex';
+                loadFreeCardForm();
+                loadDefaultRules(true);
+                rebuildKeys(true);
+            }, 220);
+        }
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                if (!DB_URL) return;
+                try {
+                    const r = await fetch(fbUrl('keys'));
+                    if (!r.ok) return;
+                    const kd = await r.json() || {};
+                    const h = JSON.stringify(kd);
+                    if (h !== lastKeysHash) {
+                        DB.keys = kd; lastKeysHash = h;
+                        rebuildKeys(false);
+                    }
+                } catch {}
+            }, 10000);
+        }
+
+        async function refreshDatabase() {
+            const ico = $('reload-ico');
+            ico.classList.add('fa-spin');
+            try {
+                const r = await fetch(fbUrl(''));
+                if (!r.ok) throw new Error();
+                DB = normalizeDB(await r.json());
+                lastKeysHash = JSON.stringify(DB.keys || {});
+                loadFreeCardForm();
+                rebuildKeys(false);
+                toast('Database synced', 'success', 'fa-sync');
+            } catch {
+                toast('Sync failed', 'error');
+            }
+            setTimeout(() => ico.classList.remove('fa-spin'), 360);
+        }
+
+        function logout() {
+            if (pollTimer) clearInterval(pollTimer);
+            const aud = $('pv-audio'); if (aud) aud.pause();
+            setStore(STORE_AUTO, '0');
+            location.reload();
+        }
+
+        /* --- NAVIGATION --- */
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const v = item.dataset.view;
+                document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+                $(`view-${v}`).classList.add('active');
+                document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+                item.classList.add('active');
+                if (v === 'card') {
+                    const vid = $('pv-video'); if (vid && vid.paused) vid.play().catch(() => {});
+                } else {
+                    const aud = $('pv-audio'); if (aud && !aud.paused) { aud.pause(); $('pv-mute-ico').className = 'fas fa-volume-xmark'; }
+                }
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            });
+        });
+
+        /* --- KEYS --- */
+        function getDevices(d) {
+            if (!d || !d.devices || typeof d.devices !== 'object') return [];
+            return Object.keys(d.devices).filter(k => k !== 'default');
+        }
+
+        function computeKeyRec(id, d, nowMs, orderMap) {
+            const devs = getDevices(d);
+            const dt = parseDMY(d.expires_date);
+            let stId = 'unused', stCls = 'unused', stText = 'UNUSED';
+            let timeTxt = d.expires_date || 'Invalid Date';
+
+            if (dt) {
+                const diff = dt.getTime() - nowMs;
+                const days = Math.ceil(diff / 86400000);
+                if (diff < 0) {
+                    stId = 'expired'; stCls = 'expired'; stText = 'EXPIRED';
+                    timeTxt = `Exp ${Math.abs(days)}d ago`;
+                } else {
+                    timeTxt = `${days}d left`;
+                    if (devs.length > 0) { stId = 'active'; stCls = 'active'; stText = 'ACTIVE'; }
+                }
+            } else {
+                stId = 'expired'; stCls = 'expired'; stText = 'EXPIRED';
+            }
+
+            return {
+                id, data: d, devs, stId, stCls, stText, timeTxt,
+                sortTs: Number(orderMap[id]) || 0,
+                hay: `${id} ${d.expires_date || ''} ${devs.join(' ')}`.toLowerCase()
+            };
+        }
+
+        function rebuildKeys(resetPage = true) {
+            const nowMs = Date.now();
+            const keysObj = DB.keys || {};
+            const orderMap = getOrderMap();
+            const ids = Object.keys(keysObj);
+            const arr = [];
+            let cAct = 0, cUnu = 0, cExp = 0;
+
+            for (let i = 0; i < ids.length; i++) {
+                const id = ids[i], d = keysObj[id];
+                if (!d || typeof d !== 'object') continue;
+                const rec = computeKeyRec(id, d, nowMs, orderMap);
+                arr.push(rec);
+                if (rec.stId === 'active') cAct++;
+                else if (rec.stId === 'unused') cUnu++;
+                else if (rec.stId === 'expired') cExp++;
+            }
+
+            arr.sort((a, b) => (b.sortTs - a.sortTs) || b.id.localeCompare(a.id));
+            KEY_INDEX = arr;
+
+            $('st-total').textContent = arr.length;
+            $('st-active').textContent = cAct;
+            $('st-unused').textContent = cUnu;
+            $('st-expired').textContent = cExp;
+            applyKeyFilter(resetPage);
+        }
+
+        function setKeyFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('#key-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+            applyKeyFilter(true);
+        }
+
+        function applyKeyFilter(resetPage = true) {
+            const q = currentQuery, f = currentFilter;
+            FILTERED = (f === 'all' && !q) ? KEY_INDEX : KEY_INDEX.filter(r => (f === 'all' || r.stId === f) && (!q || r.hay.includes(q)));
+            totalPages = Math.max(1, Math.ceil(FILTERED.length / PAGE_SIZE));
+            if (resetPage || currentPage > totalPages) currentPage = 1;
+            renderKeysPage();
+        }
+
+        function goPage(p) {
+            const next = Math.min(totalPages, Math.max(1, p));
+            if (next === currentPage) return;
+            currentPage = next;
+            renderKeysPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderKeysPage() {
+            const list = $('keys-list');
+            const pager = $('pager-bar');
+
+            if (!FILTERED.length) {
+                list.innerHTML = '<div class="empty-state">No keys found</div>';
+                pager.style.display = 'none';
+                return;
+            }
+
+            if (totalPages > 1) {
+                pager.style.display = 'flex';
+                $('pager-info').textContent = `Page ${currentPage} / ${totalPages} (${FILTERED.length})`;
+                $('pg-prev').disabled = currentPage <= 1;
+                $('pg-next').disabled = currentPage >= totalPages;
+            } else pager.style.display = 'none';
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const slice = FILTERED.slice(start, start + PAGE_SIZE);
+
+            list.innerHTML = slice.map(({ id, data, devs, stCls, stText, timeTxt }) => {
+                const enc = encodeURIComponent(id);
+                const maxD = Number(data.max_devices) || 1;
+                const devHtml = devs.length
+                    ? `<div class="dev-box">
+                        <div class="dev-box-head"><span>Bound HWIDs (${devs.length}/${maxD})</span><span>Tap to Copy</span></div>
+                        ${devs.map(hw => `<div class="dev-row"><span class="dev-id" data-act="copy-dev" data-id="${encodeURIComponent(hw)}">${esc(hw)}</span><i class="far fa-copy" style="color:var(--text-muted);font-size:0.74rem;cursor:pointer;" data-act="copy-dev" data-id="${encodeURIComponent(hw)}"></i></div>`).join('')}
+                    </div>`
+                    : `<div style="text-align:center;font-size:0.72rem;color:var(--text-muted);padding:10px;border:1px dashed var(--border);border-radius:10px;">No devices bound (0/${maxD})</div>`;
+
+                return `
+                <div class="key-card">
+                    <div class="key-head" data-act="toggle">
+                        <div class="key-left">
+                            <div class="key-dot-box"><i class="fas fa-key"></i></div>
+                            <div class="key-meta">
+                                <div class="key-row-1">
+                                    <span class="key-name">${esc(id)}</span>
+                                    <i class="far fa-copy copy-ico" data-act="copy-key" data-id="${enc}" title="Copy Key"></i>
+                                </div>
+                                <div class="key-row-2">
+                                    <span><i class="far fa-calendar" style="margin-right:4px;"></i>${esc(data.expires_date || 'N/A')}</span>
+                                    <span><i class="fas fa-desktop" style="margin-right:4px;"></i>${devs.length}/${maxD}</span>
+                                    <span style="color:var(--lime);">${esc(timeTxt)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="key-right">
+                            <span class="status-badge ${stCls}">${stText}</span>
+                            <i class="fas fa-chevron-down chev"></i>
+                        </div>
+                    </div>
+                    <div class="key-body">
+                        <div class="info-grid">
+                            <div class="info-cell"><span class="info-k">expires_date</span><span class="info-v">${esc(data.expires_date || 'N/A')}</span></div>
+                            <div class="info-cell"><span class="info-k">max_devices</span><span class="info-v">${devs.length} / ${maxD}</span></div>
+                        </div>
+                        ${devHtml}
+                        <div class="action-row">
+                            <button type="button" class="act-btn lime" data-act="ext7" data-id="${enc}"><i class="fas fa-plus"></i> 7d</button>
+                            <button type="button" class="act-btn lime" data-act="ext30" data-id="${enc}"><i class="fas fa-plus"></i> 30d</button>
+                            <button type="button" class="act-btn indigo" data-act="receipt" data-id="${enc}"><i class="fas fa-share-nodes"></i> Receipt</button>
+                        </div>
+                        <div class="action-row">
+                            <button type="button" class="act-btn warn" data-act="unbind" data-id="${enc}"><i class="fas fa-unlink"></i> Unbind</button>
+                            <button type="button" class="act-btn" data-act="edit" data-id="${enc}"><i class="fas fa-pen"></i> Edit</button>
+                            <button type="button" class="act-btn danger" data-act="delete" data-id="${enc}" style="flex:0.42;"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        $('key-chips').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) setKeyFilter(c.dataset.filter); });
+
+        function debouncedKeySearch() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { currentQuery = $('search-keys').value.toLowerCase().trim(); applyKeyFilter(true); }, 180);
+        }
+
+        $('keys-list').addEventListener('click', (e) => {
+            const el = e.target.closest('[data-act]');
+            if (!el) return;
+            const act = el.dataset.act;
+            if (act === 'toggle') { el.closest('.key-card')?.classList.toggle('expanded'); return; }
+            const val = decodeURIComponent(el.dataset.id);
+            if (act === 'copy-key' || act === 'copy-dev') return copyText(val, e);
+            if (act === 'ext7') return extendKey(val, 7);
+            if (act === 'ext30') return extendKey(val, 30);
+            if (act === 'receipt') return copyReceipt(val);
+            if (act === 'unbind') return unbindKey(val);
+            if (act === 'edit') return openEditKeyModal(val);
+            if (act === 'delete') return deleteKey(val);
+        });
+
+        async function extendKey(id, days) {
+            const d = DB.keys[id];
+            if (!d) return;
+            const ex = parseDMY(d.expires_date);
+            const base = (ex && ex.getTime() > Date.now()) ? new Date(ex.getTime()) : new Date();
+            base.setDate(base.getDate() + days);
+            const newDmy = `${pad2(base.getDate())}/${pad2(base.getMonth() + 1)}/${base.getFullYear()}`;
+            d.expires_date = newDmy;
+            const ok = await fbPatch(`keys/${encodeURIComponent(id)}`, { expires_date: newDmy });
+            lastKeysHash = JSON.stringify(DB.keys);
+            rebuildKeys(false);
+            toast(ok ? `Extended +${days}d (${newDmy})` : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        function copyReceipt(id) {
+            const d = DB.keys[id];
+            if (!d) return;
+            copyText(`🔑 License Key: ${id}\n📅 Expires: ${d.expires_date}\n📱 Max Devices: ${d.max_devices || 1}\n— Swipe Admin (By DPMods)`);
+        }
+
+        function copyAllActiveKeys() {
+            const list = KEY_INDEX.filter(r => r.stId === 'active' || r.stId === 'unused').map(r => r.id);
+            if (!list.length) return toast('No active keys', 'error');
+            copyText(list.join('\n'));
+            toast(`Copied ${list.length} key(s)!`);
+        }
+
+        /* --- KEY CRUD --- */
+        function genRandomKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let s = '';
+            for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+            return `DP-VIP-${s}`;
+        }
+
+        function toggleBulk(on) {
+            $('add-bulk-wrap').style.display = on ? 'block' : 'none';
+            $('add-single-wrap').style.display = on ? 'none' : 'block';
+            $('add-hwid-wrap').style.display = on ? 'none' : 'block';
+        }
+
+        function randomizeKey() { $('add-key-id').value = genRandomKey(); }
+
+        function openAddKeyModal() {
+            $('add-bulk').checked = false; toggleBulk(false);
+            $('add-key-id').value = genRandomKey();
+            $('add-limit').value = 1;
+            setDateOffset('add-date', 30);
+            $('add-hwid').value = '';
+            $('modal-add-key').classList.add('active');
+        }
+
+        async function saveNewKey() {
+            const isBulk = $('add-bulk').checked;
+            const ymd = $('add-date').value;
+            const limit = Math.max(1, parseInt($('add-limit').value, 10) || 1);
+            if (!ymd) return toast('Select an expiry date', 'error');
+            const dmy = ymdToDmy(ymd);
+
+            if (!DB.keys) DB.keys = {};
+            const patch = {};
+            const created = [];
+
+            if (isBulk) {
+                const qty = Math.min(100, Math.max(2, parseInt($('add-bulk-qty').value, 10) || 10));
+                for (let i = 0; i < qty; i++) {
+                    let id;
+                    do { id = genRandomKey(); } while (DB.keys[id] || patch[id]);
+                    patch[id] = { expires_date: dmy, max_devices: limit };
+                    DB.keys[id] = patch[id];
+                    created.push(id);
+                }
+            } else {
+                const id = cleanPart($('add-key-id').value);
+                if (!id) return toast('Enter a valid Key ID', 'error');
+                if (DB.keys[id]) return toast('Key already exists', 'error');
+                const obj = { expires_date: dmy, max_devices: limit };
+                const hw = cleanPart($('add-hwid').value);
+                if (hw) obj.devices = { [hw]: true };
+                patch[id] = obj;
+                DB.keys[id] = obj;
+                created.push(id);
+            }
+
+            stampOrder(created);
+            const ok = await fbPatch('keys', patch);
+            lastKeysHash = JSON.stringify(DB.keys);
+            closeModals(); rebuildKeys(true);
+
+            if (isBulk && created.length) {
+                $('bulk-result-text').value = created.join('\n');
+                $('modal-bulk-result').classList.add('active');
+            }
+            toast(ok ? `${created.length} key(s) added` : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        function addEditDevRow(hw = '') {
+            const list = $('edit-dev-list');
+            const hint = list.querySelector('.no-dev-hint');
+            if (hint) hint.remove();
+            const row = document.createElement('div');
+            row.className = 'edit-dev-row';
+            const inp = document.createElement('input');
+            inp.type = 'text'; inp.placeholder = 'Device HWID'; inp.value = hw;
+            const rm = document.createElement('button');
+            rm.type = 'button'; rm.className = 'sq-btn'; rm.style.width = '40px'; rm.style.height = '40px'; rm.style.color = 'var(--danger)';
+            rm.innerHTML = '<i class="fas fa-xmark"></i>';
+            rm.onclick = () => row.remove();
+            row.append(inp, rm);
+            list.appendChild(row);
+        }
+
+        function openEditKeyModal(id) {
+            editingKeyId = id;
+            const d = DB.keys[id] || {};
+            $('edit-key-id').value = id;
+            $('edit-date').value = dmyToYmd(d.expires_date) || '';
+            $('edit-limit').value = Number(d.max_devices) || 1;
+            const list = $('edit-dev-list');
+            list.innerHTML = '';
+            const devs = getDevices(d);
+            if (devs.length) devs.forEach(hw => addEditDevRow(hw));
+            else list.innerHTML = '<div class="no-dev-hint" style="text-align:center;font-size:0.72rem;color:var(--text-muted);padding:10px;border:1px dashed var(--border);border-radius:10px;">No devices bound.</div>';
+            $('modal-edit-key').classList.add('active');
+        }
+
+        async function saveEditedKey() {
+            const id = editingKeyId;
+            if (!id) return;
+            const ymd = $('edit-date').value;
+            if (!ymd) return toast('Select an expiry date', 'error');
+
+            const devices = {};
+            let cnt = 0;
+            document.querySelectorAll('#edit-dev-list .edit-dev-row input').forEach(inp => {
+                const hw = cleanPart(inp.value);
+                if (hw) { devices[hw] = true; cnt++; }
+            });
+
+            const updated = { expires_date: ymdToDmy(ymd), max_devices: Math.max(1, parseInt($('edit-limit').value, 10) || 1) };
+            if (cnt > 0) updated.devices = devices;
+
+            DB.keys[id] = updated;
+            const ok = await fbWrite(`keys/${encodeURIComponent(id)}`, updated);
+            lastKeysHash = JSON.stringify(DB.keys);
+            closeModals(); rebuildKeys(false);
+            toast(ok ? 'Key updated' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        function unbindKey(id) {
+            askConfirm('Unbind Devices', `Remove all bound HWIDs from "${id}"?`, async () => {
+                delete DB.keys[id].devices;
+                const ok = await fbWrite(`keys/${encodeURIComponent(id)}/devices`, null);
+                lastKeysHash = JSON.stringify(DB.keys);
+                rebuildKeys(false);
+                toast(ok ? 'Devices unbound' : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        function deleteKey(id) {
+            askConfirm('Delete Key', `Permanently delete "${id}"?`, async () => {
+                delete DB.keys[id];
+                let ok = await fbWrite(`keys/${encodeURIComponent(id)}`, null);
+                if (!ok) ok = await fbPatch('keys', { [id]: null });
+                lastKeysHash = JSON.stringify(DB.keys);
+                rebuildKeys(false);
+                toast(ok ? 'Key deleted' : 'Sync failed', ok ? 'success' : 'error', 'fa-trash');
+            });
+        }
+
+        function bulkDeleteExpired() {
+            const list = KEY_INDEX.filter(r => r.stId === 'expired');
+            if (!list.length) return toast('No expired keys', 'error');
+            askConfirm('Clean Expired', `Delete ${list.length} expired key(s)?`, async () => {
+                const patch = {};
+                list.forEach(r => { patch[r.id] = null; delete DB.keys[r.id]; });
+                const ok = await fbPatch('keys', patch);
+                lastKeysHash = JSON.stringify(DB.keys);
+                rebuildKeys(true);
+                toast(ok ? `Deleted ${list.length} key(s)` : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        function bulkUnbindAll() {
+            const bound = KEY_INDEX.filter(r => r.devs.length > 0);
+            if (!bound.length) return toast('No bound devices', 'error');
+            askConfirm('Unbind All', `Unbind devices from ${bound.length} key(s)?`, async () => {
+                bound.forEach(r => delete DB.keys[r.id].devices);
+                const ok = await fbWrite('keys', DB.keys);
+                lastKeysHash = JSON.stringify(DB.keys);
+                rebuildKeys(false);
+                toast(ok ? `Unbound ${bound.length} key(s)` : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        /* --- SWIPE CARD LIVE PREVIEW & AUDIO --- */
+        function setDialogMode(mode) {
+            const m = mode === 'welcome' ? 'welcome' : 'login';
+            $('fc-mode').value = m;
+            $('mode-login').classList.toggle('active', m === 'login');
+            $('mode-welcome').classList.toggle('active', m === 'welcome');
+            syncPreview();
+        }
+
+        function togglePreviewAudio() {
+            const aud = $('pv-audio');
+            const ico = $('pv-mute-ico');
+            const url = $('fc-music').value.trim();
+            if (!url) return toast('No music_url set', 'error');
+            if (currentAudioSrc !== url) { currentAudioSrc = url; aud.src = url; }
+            if (aud.paused) {
+                aud.play().then(() => { ico.className = 'fas fa-volume-high'; }).catch(() => toast('Audio blocked by browser', 'error'));
+            } else {
+                aud.pause();
+                ico.className = 'fas fa-volume-xmark';
+            }
+        }
+
+        function syncPreview() {
+            const mode = $('fc-mode').value;
+            const name = $('fc-name').value || 'DPMods';
+            const handle = $('fc-handle').value || '@dp_mods';
+            $('hdr-sub').textContent = `${name} • ${handle}`;
+
+            $('pv-name').textContent = name;
+            $('pv-handle').textContent = handle;
+            $('pv-follow').textContent = $('fc-follow-txt').value || 'Follow';
+
+            $('pv-s1-v').textContent = $('fc-s1-v').value || '4.9';
+            $('pv-s1-l').textContent = $('fc-s1-l').value || 'Rating';
+            $('pv-s2-v').textContent = $('fc-s2-v').value || '125';
+            $('pv-s2-l').textContent = $('fc-s2-l').value || 'Posts';
+            $('pv-s3-v').textContent = $('fc-s3-v').value || '12.4K';
+            $('pv-s3-l').textContent = $('fc-s3-l').value || 'Followers';
+
+            $('pv-key-hint').textContent = $('fc-key-hint').value || 'Enter License Key...';
+            $('pv-btn-copy').textContent = $('fc-btn-copy').value || 'COPY';
+            $('pv-btn-paste').textContent = $('fc-btn-paste').value || 'PASTE';
+
+            $('pv-mute-btn').style.display = $('fc-show-mute').checked ? 'flex' : 'none';
+
+            const av = $('fc-avatar').value.trim();
+            if (av) $('pv-avatar').src = av;
+
+            const vidUrl = $('fc-video').value.trim();
+            const vid = $('pv-video');
+            if (vidUrl && vidUrl !== currentVideoSrc) {
+                currentVideoSrc = vidUrl;
+                vid.src = vidUrl;
+                vid.load();
+                vid.play().catch(() => {});
+            } else if (!vidUrl) {
+                currentVideoSrc = '';
+                vid.removeAttribute('src');
+            }
+
+            if (mode === 'welcome') {
+                $('pv-key-bar').style.display = 'none';
+                $('pv-cta').textContent = $('fc-cta-welcome').value || 'Swipe to Continue';
+            } else {
+                $('pv-key-bar').style.display = 'flex';
+                $('pv-cta').textContent = $('fc-cta-login').value || 'Swipe to Login';
+            }
+        }
+
+        function loadFreeCardForm() {
+            const fc = DB.free_card || {};
+            const mode = fc.dialog_mode === 'welcome' ? 'welcome' : 'login';
+            $('fc-mode').value = mode;
+            $('mode-login').classList.toggle('active', mode === 'login');
+            $('mode-welcome').classList.toggle('active', mode === 'welcome');
+
+            $('fc-show-dialog').checked = fc.show_dialog !== false;
+            $('fc-cancelable').checked = fc.cancelable === true;
+            $('fc-show-mute').checked = fc.show_mute_btn !== false;
+            $('fc-def-muted').checked = fc.default_muted === true;
+
+            $('fc-video').value = fc.bg_video_url ?? '';
+            $('fc-music').value = fc.music_url ?? '';
+            $('fc-avatar').value = fc.avatar_url ?? '';
+            $('fc-name').value = fc.name ?? '';
+            $('fc-handle').value = fc.handle ?? '';
+            $('fc-follow-txt').value = fc.follow_text ?? '';
+            $('fc-follow-url').value = fc.follow_url ?? '';
+            $('fc-bookmark-url').value = fc.bookmark_url ?? '';
+
+            $('fc-s1-v').value = fc.stat1_val ?? '';
+            $('fc-s1-l').value = fc.stat1_label ?? '';
+            $('fc-s2-v').value = fc.stat2_val ?? '';
+            $('fc-s2-l').value = fc.stat2_label ?? '';
+            $('fc-s3-v').value = fc.stat3_val ?? '';
+            $('fc-s3-l').value = fc.stat3_label ?? '';
+
+            $('fc-key-hint').value = fc.key_hint ?? '';
+            $('fc-btn-copy').value = fc.btn_copy ?? '';
+            $('fc-btn-paste').value = fc.btn_paste ?? '';
+            $('fc-cta-welcome').value = fc.cta_welcome_text ?? '';
+            $('fc-cta-login').value = fc.cta_login_text ?? '';
+
+            syncPreview();
+        }
+
+        async function saveFreeCard() {
+            const btn = $('save-card-btn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const newCard = {
+                show_dialog: $('fc-show-dialog').checked,
+                dialog_mode: $('fc-mode').value,
+                cancelable: $('fc-cancelable').checked,
+                bg_video_url: $('fc-video').value.trim(),
+                music_url: $('fc-music').value.trim(),
+                show_mute_btn: $('fc-show-mute').checked,
+                default_muted: $('fc-def-muted').checked,
+                avatar_url: $('fc-avatar').value.trim(),
+                name: $('fc-name').value.trim(),
+                handle: $('fc-handle').value.trim(),
+                follow_text: $('fc-follow-txt').value.trim(),
+                follow_url: $('fc-follow-url').value.trim(),
+                bookmark_url: $('fc-bookmark-url').value.trim(),
+                stat1_val: $('fc-s1-v').value.trim(),
+                stat1_label: $('fc-s1-l').value.trim(),
+                stat2_val: $('fc-s2-v').value.trim(),
+                stat2_label: $('fc-s2-l').value.trim(),
+                stat3_val: $('fc-s3-v').value.trim(),
+                stat3_label: $('fc-s3-l').value.trim(),
+                key_hint: $('fc-key-hint').value.trim(),
+                btn_copy: $('fc-btn-copy').value.trim(),
+                btn_paste: $('fc-btn-paste').value.trim(),
+                cta_welcome_text: $('fc-cta-welcome').value.trim(),
+                cta_login_text: $('fc-cta-login').value.trim()
+            };
+
+            DB.free_card = newCard;
+            const ok = await fbWrite('free_card', newCard);
+            btn.innerHTML = orig;
+            toast(ok ? 'free_card saved' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        /* --- RULES --- */
+        function stripJsonComments(str) {
+            return str.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+        }
+        function loadDefaultRules(silent = false) {
+            $('rules-editor').value = DEFAULT_RULES_RAW;
+            $('rules-status').textContent = 'Default rules loaded.';
+            $('rules-status').style.color = 'var(--lime)';
+            if (!silent) toast('Default rules restored');
+        }
+        async function fetchRules() {
+            if (!DB_SECRET) return toast('Login with Database Secret to fetch rules', 'error');
+            $('rules-status').textContent = 'Fetching live rules...';
+            try {
+                const r = await fetch(`${DB_URL}/.settings/rules.json?auth=${encodeURIComponent(DB_SECRET)}`);
+                const txt = await r.text();
+                if (!r.ok) throw new Error(txt || `HTTP ${r.status}`);
+                $('rules-editor').value = txt;
+                $('rules-status').textContent = 'Live rules fetched.';
+                $('rules-status').style.color = 'var(--success)';
+                toast('Live rules loaded');
+            } catch (e) {
+                $('rules-status').textContent = `Fetch failed: ${e.message}`;
+                $('rules-status').style.color = 'var(--danger)';
+                toast('Fetch failed', 'error');
+            }
+        }
+        async function pushRules() {
+            if (!DB_SECRET) return toast('Login with Database Secret to push rules', 'error');
+            const raw = $('rules-editor').value.trim();
+            try { JSON.parse(stripJsonComments(raw)); }
+            catch (e) {
+                $('rules-status').textContent = `Invalid JSON: ${e.message}`;
+                $('rules-status').style.color = 'var(--danger)';
+                return toast('Fix JSON syntax errors first', 'error');
+            }
+            const btn = $('push-rules-btn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Pushing...';
+            try {
+                const r = await fetch(`${DB_URL}/.settings/rules.json?auth=${encodeURIComponent(DB_SECRET)}`, { method: 'PUT', body: raw });
+                const txt = await r.text();
+                if (!r.ok) throw new Error(txt || `HTTP ${r.status}`);
+                $('rules-status').textContent = 'Firebase RTDB Rules deployed!';
+                $('rules-status').style.color = 'var(--success)';
+                toast('Rules pushed to Firebase!');
+            } catch (e) {
+                $('rules-status').textContent = `Deploy failed: ${e.message}`;
+                $('rules-status').style.color = 'var(--danger)';
+                toast('Rules deploy failed', 'error');
+            }
+            btn.innerHTML = orig;
+        }
+
+        /* --- EXPORTS --- */
+        function copyFullJson() { copyText(JSON.stringify(DB, null, 2)); }
+        function exportJson() {
+            const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `swipe-admin-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            toast('JSON exported', 'success', 'fa-download');
+        }
+        function exportCsv() {
+            if (!FILTERED.length) return toast('No keys to export', 'error');
+            const head = ['Key', 'Status', 'Expires_Date', 'Max_Devices', 'Bound_Count', 'Devices'];
+            const rows = FILTERED.map(r => [r.id, r.stText, r.data.expires_date || '', r.data.max_devices || 1, r.devs.length, r.devs.join('; ')]
+                .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob([[head.join(','), ...rows].join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `swipe-admin-keys-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            toast(`Exported ${FILTERED.length} keys`, 'success', 'fa-file-csv');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUrl = getStore(STORE_URL, '');
+            const savedSec = getStore(STORE_SEC, '');
+            const auto = getStore(STORE_AUTO, '0') === '1';
+
+            $('auth-url').value = savedUrl;
+            $('auth-secret').value = savedSec;
+            $('auth-remember').checked = true;
+            renderHistory();
+
+            if (auto && savedUrl) login(true);
+        });
+    </script>
+</body>
+</html>
